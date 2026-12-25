@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>プライバシーポリシー一覧 | ハリボー</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .back-link {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+    .lead {
+      color: var(--sub);
+      font-size: 14px;
+      margin: 0 0 28px;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .item-url {
+      font-size: 12px;
+      color: var(--sub);
+      word-break: break-all;
+    }
+    .badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--sub);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="./index.html">← ポートフォリオに戻る</a>
+    <h1>プライバシーポリシー一覧</h1>
+    <p class="lead">
+      ハリボー（haribo-prog-yo）が配信・開発している各アプリのプライバシーポリシーです。
+      該当するアプリを選択してご確認ください。
+    </p>
+
+    <div class="list">
+      <a class="item" href="https://haribo-prog-yo.github.io/animal-todo-next/" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">Animal ToDo Next</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/animal-todo-next/</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+
+      <a class="item" href="https://haribo-prog-yo.github.io/gum-to-trash/" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">道端ガムのゴミ箱ダイブ</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/gum-to-trash/</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+
+      <a class="item" href="https://haribo-prog-yo.github.io/pita-camera-privacy/" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">ピタッとカメラ！</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/pita-camera-privacy/</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+
+      <a class="item" href="https://haribo-prog-yo.github.io/Soft-Tennis-Score/privacy.html" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">記録！ソフトテニス</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/Soft-Tennis-Score/privacy.html</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+
+      <a class="item" href="https://haribo-prog-yo.github.io/signal-master/privacy.html" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">信号機マスター - 渋滞ゼロ作戦</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/signal-master/privacy.html</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+
+      <a class="item" href="https://haribo-prog-yo.github.io/tennis-trace/privacy.html" target="_blank" rel="noopener noreferrer">
+        <div class="item-main">
+          <span class="item-title">Tennis Trace</span>
+          <span class="item-url">https://haribo-prog-yo.github.io/tennis-trace/privacy.html</span>
+        </div>
+        <span class="badge">開く ↗</span>
+      </a>
+    </div>
+
+    <footer>
+      ※ 本ポートフォリオサイト自体は個人情報の収集を行っていません（ガチャ図鑑の保存はブラウザ内の localStorage のみを使用します）。<br />
+      © ハリボー (haribo-prog-yo)
+    </footer>
+  </div>
+</body>
+</html>
