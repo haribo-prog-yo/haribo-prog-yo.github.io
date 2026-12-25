@@ -50,23 +50,34 @@
       overflow-x: hidden;
     }
 
-    /* ガム化モード用アニメーション */
+        /* ガム化モード用アニメーション（押しやすさ優先で揺れを軽減） */
     @keyframes gumStretch {
       0%   { transform: scale(1, 1) rotate(0deg); }
-      20%  { transform: scale(1.12, 0.88) rotate(-1.5deg); }
-      40%  { transform: scale(0.90, 1.14) rotate(1.5deg); }
-      60%  { transform: scale(1.06, 0.94) rotate(-1deg); }
-      80%  { transform: scale(0.97, 1.04) rotate(0.8deg); }
+      25%  { transform: scale(1.03, 0.97) rotate(-0.6deg); }
+      50%  { transform: scale(0.98, 1.02) rotate(0.6deg); }
+      75%  { transform: scale(1.02, 0.98) rotate(-0.4deg); }
       100% { transform: scale(1, 1) rotate(0deg); }
     }
     .gum-active .gum-target {
-      animation: gumStretch 1.4s ease-in-out infinite;
+      animation: gumStretch 1.8s ease-in-out infinite;
       border-radius: 2.2rem 1.2rem 2rem 1.5rem !important;
       border-color: #FF6B9D !important;
+      position: relative;
     }
     .gum-active .gum-target:nth-child(even) {
       animation-delay: 0.25s;
       border-radius: 1.4rem 2.2rem 1.2rem 2.4rem !important;
+    }
+    /* ホバー・タップ中は動きを止めて確実に押せるようにする */
+    .gum-active .gum-target:hover,
+    .gum-active .gum-target:active,
+    .gum-active .gum-target:focus-within {
+      animation-play-state: paused;
+    }
+    /* ヒーローの見出しが下のボタンに被らないようにする */
+    #hero-section a {
+      position: relative;
+      z-index: 10;
     }
 
     /* 自販機・カプセル演出アニメーション */
@@ -127,6 +138,16 @@
     .car-moving {
       animation: carBounce 0.3s infinite;
     }
+        /* ロゴタップ時のぷにっ演出 */
+    @keyframes logoSquish {
+      0%   { transform: scale(1, 1); }
+      35%  { transform: scale(1.22, 0.78); }
+      65%  { transform: scale(0.90, 1.12); }
+      100% { transform: scale(1, 1); }
+    }
+    .logo-squish {
+      animation: logoSquish 0.28s ease-out;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-brand-yellow selection:text-brand-dark">
@@ -138,15 +159,21 @@
   <header class="sticky top-0 z-50 bg-brand-cream/90 backdrop-blur-md border-b-2 border-gray-200/70">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- ロゴ（5回タップでガム化モード） -->
-      <button id="logo-btn" class="flex items-center gap-2.5 group focus:outline-none text-left select-none" title="5回連続タップしてみてね">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-pink to-brand-yellow flex items-center justify-center text-white text-xl font-extrabold shadow-sm group-hover:scale-105 group-active:scale-95 transition-transform">
+      <button id="logo-btn" class="flex items-center gap-2.5 group focus:outline-none text-left select-none relative" title="5回連続タップしてみてね">
+        <div id="logo-icon-box" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-pink to-brand-yellow flex items-center justify-center text-white text-xl font-extrabold shadow-sm group-hover:scale-105 group-active:scale-95 transition-transform">
           🐻
         </div>
         <div>
-          <span class="block text-base sm:text-lg font-extrabold leading-tight tracking-tight text-brand-dark">ハリボー</span>
-          <span class="block text-[10px] sm:text-xs font-semibold text-gray-500 leading-none">haribo-prog-yo</span>
+          <div class="flex items-center gap-1.5">
+            <span class="block text-base sm:text-lg font-extrabold leading-tight tracking-tight text-brand-dark">ハリボー</span>
+            <span id="logo-hint-badge" class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-brand-pink/15 text-brand-pink text-[9px] sm:text-[10px] font-extrabold leading-none animate-pulse">
+              5回タップ?
+            </span>
+          </div>
+          <span class="block text-[10px] sm:text-xs font-semibold text-gray-500 leading-none mt-0.5">haribo-prog-yo</span>
         </div>
       </button>
+
 
       <!-- ヘッダー右側：モード切替（自販機ガチャ / すべてを見る） -->
       <nav class="flex items-center bg-white border-2 border-gray-200 rounded-full p-1 shadow-sm" aria-label="表示モード切替">
@@ -977,19 +1004,26 @@
       copyTextToClipboard(shareText);
     });
 
-    // =========================================================================
+　　    // =========================================================================
     // 7. 隠し要素：ロゴを5回連続タップで「ガム化モード」発動
     // =========================================================================
     let logoTapCount = 0;
     let logoTapTimer = null;
     const secretModal = document.getElementById('secret-modal');
     const gumBanner = document.getElementById('gum-banner');
+    const logoIconBox = document.getElementById('logo-icon-box');
+    const logoHintBadge = document.getElementById('logo-hint-badge');
+
+    function closeSecretModal() {
+      if (!secretModal) return;
+      secretModal.classList.add('hidden');
+      secretModal.classList.remove('flex');
+    }
 
     function disableGumMode() {
       document.body.classList.remove('gum-active');
-      gumBanner.classList.add('hidden');
-      secretModal.classList.add('hidden');
-      secretModal.classList.remove('flex');
+      if (gumBanner) gumBanner.classList.add('hidden');
+      closeSecretModal();
       showToast('ガム化モードを解除しました');
     }
 
@@ -998,22 +1032,54 @@
       clearTimeout(logoTapTimer);
       logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1600);
 
+      if (logoIconBox) {
+        logoIconBox.classList.remove('logo-squish');
+        void logoIconBox.offsetWidth;
+        logoIconBox.classList.add('logo-squish');
+      }
+
+      const remaining = 5 - logoTapCount;
+      if (remaining > 0) {
+        const msg = logoTapCount === 1
+          ? '🫧 おっ？ あと4回タップしてみて！'
+          : `🫧 あと ${remaining} 回…！`;
+        showToast(msg, 'bg-brand-pink');
+      }
+
       if (logoTapCount === 5) {
         logoTapCount = 0;
+        if (logoHintBadge) {
+          logoHintBadge.textContent = '発見済🫧';
+          logoHintBadge.classList.remove('animate-pulse');
+        }
         document.body.classList.add('gum-active');
-        gumBanner.classList.remove('hidden');
+        if (gumBanner) gumBanner.classList.remove('hidden');
         showToast('🎉 ガム化モード発見！', 'bg-brand-pink');
-        secretModal.classList.remove('hidden');
-        secretModal.classList.add('flex');
+        if (secretModal) {
+          secretModal.classList.remove('hidden');
+          secretModal.classList.add('flex');
+        }
       }
     });
 
-    document.getElementById('secret-close-btn').addEventListener('click', () => {
-      secretModal.classList.add('hidden');
-      secretModal.classList.remove('flex');
+    // ボタンと背景タップの処理をまとめて登録
+    document.getElementById('secret-close-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSecretModal();
     });
-    document.getElementById('secret-disable-btn').addEventListener('click', disableGumMode);
-    document.getElementById('gum-banner-reset').addEventListener('click', disableGumMode);
+    document.getElementById('secret-disable-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      disableGumMode();
+    });
+    document.getElementById('gum-banner-reset')?.addEventListener('click', disableGumMode);
+
+    secretModal?.addEventListener('click', (e) => {
+      if (e.target === secretModal) {
+        closeSecretModal();
+      }
+    });
+
+
 
     // =========================================================================
     // 8. サブギミック：画面下部のミニ「信号機」バー
