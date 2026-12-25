@@ -1,1115 +1,756 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ハリボー (haribo-prog-yo) | 個人iOSアプリ開発ラボ</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: M PLUS Rounded 1c & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"M PLUS Rounded 1c"', '"Inter"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              cream: '#FFFDF8',
-              pink: '#FF6B9D',
-              mint: '#00C9A7',
-              yellow: '#FFD166',
-              blue: '#4D96FF',
-              purple: '#9B5DE5',
-              dark: '#2D3142',
-            }
-          },
-          boxShadow: {
-            'pop': '0 6px 0 0 rgba(45, 49, 66, 0.10)',
-            'pop-hover': '0 10px 20px -5px rgba(45, 49, 66, 0.14)',
-            'btn-3d': '0 5px 0 0 #D93870',
-            'btn-3d-active': '0 1px 0 0 #D93870',
-          }
-        }
-      }
-    }
-  </script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ハリボー | iOSアプリポートフォリオ</title>
+  <meta name="description" content="個人開発者ハリボー（haribo-prog-yo）のiOSアプリ・ゲーム一覧です。" />
   <style>
-    body {
-      background-color: #FFFDF8;
-      color: #2D3142;
-      background-image: radial-gradient(#E5E7EB 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-      padding-bottom: 64px; /* 下部信号機バーのスペース */
-      overflow-x: hidden;
+    :root {
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f0f3fa;
+      --text: #1f2430;
+      --muted: #667085;
+      --border: #e5e9f2;
+      --accent: #ff6b8b;
+      --accent-2: #5b8def;
+      --mint: #2ec4b6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --shadow: 0 10px 28px rgba(31, 36, 48, 0.08);
+      --radius: 20px;
     }
 
-    /* ガム化モード用アニメーション */
-    @keyframes gumStretch {
-      0%   { transform: scale(1, 1) rotate(0deg); }
-      20%  { transform: scale(1.12, 0.88) rotate(-1.5deg); }
-      40%  { transform: scale(0.90, 1.14) rotate(1.5deg); }
-      60%  { transform: scale(1.06, 0.94) rotate(-1deg); }
-      80%  { transform: scale(0.97, 1.04) rotate(0.8deg); }
-      100% { transform: scale(1, 1) rotate(0deg); }
-    }
-    .gum-active .gum-target {
-      animation: gumStretch 1.4s ease-in-out infinite;
-      border-radius: 2.2rem 1.2rem 2rem 1.5rem !important;
-      border-color: #FF6B9D !important;
-    }
-    .gum-active .gum-target:nth-child(even) {
-      animation-delay: 0.25s;
-      border-radius: 1.4rem 2.2rem 1.2rem 2.4rem !important;
+    * {
+      box-sizing: border-box;
     }
 
-    /* 自販機・カプセル演出アニメーション */
-    @keyframes machineShake {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-5px) rotate(-1.5deg); }
-      40% { transform: translateX(5px) rotate(1.5deg); }
-      60% { transform: translateX(-4px) rotate(-1deg); }
-      80% { transform: translateX(4px) rotate(1deg); }
-    }
-    .machine-shaking {
-      animation: machineShake 0.45s ease-in-out;
-    }
-
-    @keyframes capsuleDrop {
-      0%   { transform: translateY(-60px) scale(0.7) rotate(-40deg); opacity: 0; }
-      50%  { transform: translateY(10px) scale(1.08) rotate(15deg); opacity: 1; }
-      75%  { transform: translateY(-8px) scale(0.95) rotate(-8deg); opacity: 1; }
-      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
-    }
-    .capsule-dropping {
-      animation: capsuleDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 107, 139, 0.09), transparent 35%),
+        radial-gradient(circle at 90% 15%, rgba(91, 141, 239, 0.10), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 84px;
     }
 
-    @keyframes slotFlash {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
-    }
-    .slot-spinning {
-      animation: slotFlash 0.12s infinite;
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    /* トースト通知アニメーション */
-    @keyframes toastInOut {
-      0% { transform: translate(-50%, -20px) scale(0.9); opacity: 0; }
-      15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-      85% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -20px) scale(0.9); opacity: 0; }
-    }
-    .toast-animate {
-      animation: toastInOut 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .container {
+      width: min(1040px, 92%);
+      margin: 0 auto;
     }
 
-    /* 信号機の光沢 */
-    .signal-glow-red { box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.85); }
-    .signal-glow-yellow { box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.85); }
-    .signal-glow-green { box-shadow: 0 0 10px 2px rgba(34, 197, 94, 0.85); }
-
-    /* スクロールバー非表示（タブ用） */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* 車の微細なバウンド */
-    @keyframes carBounce {
-      0%, 100% { transform: translateY(-50%) scaleX(-1); }
-      50% { transform: translateY(calc(-50% - 1.5px)) scaleX(-1); }
+    /* Header */
+    header {
+      padding: 28px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    .car-moving {
-      animation: carBounce 0.3s infinite;
+
+    .logo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px 8px 10px;
+      box-shadow: 0 4px 14px rgba(31, 36, 48, 0.05);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+
+    .logo-btn:active {
+      transform: scale(0.95);
+    }
+
+    .logo-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7aa2, #ffd166);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .logo-text strong {
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pill-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(31, 36, 48, 0.07);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 24px 0 28px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4.5vw, 38px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 0 auto 24px;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Mode Switch */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      gap: 4px;
+      box-shadow: 0 6px 18px rgba(31, 36, 48, 0.05);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Gacha Panel */
+    .gacha-section {
+      display: none;
+      margin: 18px auto 32px;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .gacha-section.active {
+      display: block;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .gacha-btn {
+      margin-top: 16px;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #ff9671);
+      box-shadow: 0 8px 20px rgba(255, 107, 139, 0.32);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .gacha-btn:active {
+      transform: scale(0.95);
+    }
+
+    .gacha-slot {
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-soft);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .gacha-rolling {
+      animation: pulse 0.2s infinite alternate;
+    }
+
+    /* Sections */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 26px 0 14px;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .section-head span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(31, 36, 48, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .badge.live {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+
+    .badge.dev {
+      background: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--text);
+      color: #fff;
+      transition: opacity 0.15s ease;
+    }
+
+    .store-btn:hover {
+      opacity: 0.88;
+    }
+
+    .store-btn.disabled {
+      background: var(--surface-soft);
+      color: var(--muted);
+      cursor: default;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      padding: 24px 0 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Bottom mini traffic light bar */
+    .signal-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: rgba(31, 36, 48, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+      z-index: 50;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lights {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .light {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      opacity: 0.24;
+      transition: opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .light.red { background: var(--red); }
+    .light.yellow { background: var(--amber); }
+    .light.green { background: var(--green); }
+
+    .light.on {
+      opacity: 1;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .signal-text {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* Gum Easter Egg */
+    .gum-bubble {
+      position: fixed;
+      font-size: 26px;
+      pointer-events: none;
+      z-index: 100;
+      animation: gumFloat 1.2s ease-out forwards;
+    }
+
+    @keyframes gumFloat {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--dx, 0px), -140px) scale(1.4) rotate(var(--rot, 20deg)); opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.98); opacity: 0.8; }
+      to { transform: scale(1.02); opacity: 1; }
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-brand-yellow selection:text-brand-dark">
-
-  <!-- トースト通知エリア -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] pointer-events-none"></div>
-
-  <!-- ヘッダー -->
-  <header class="sticky top-0 z-50 bg-brand-cream/90 backdrop-blur-md border-b-2 border-gray-200/70">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- ロゴ（5回タップでガム化モード） -->
-      <button id="logo-btn" class="flex items-center gap-2.5 group focus:outline-none text-left select-none" title="5回連続タップしてみてね">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-pink to-brand-yellow flex items-center justify-center text-white text-xl font-extrabold shadow-sm group-hover:scale-105 group-active:scale-95 transition-transform">
-          🐻
-        </div>
-        <div>
-          <span class="block text-base sm:text-lg font-extrabold leading-tight tracking-tight text-brand-dark">ハリボー</span>
-          <span class="block text-[10px] sm:text-xs font-semibold text-gray-500 leading-none">haribo-prog-yo</span>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <button class="logo-btn" id="logoBtn" type="button" title="5回タップすると…？">
+        <span class="logo-dot">🍬</span>
+        <span class="logo-text">
+          <strong>ハリボー</strong>
+          <span>haribo-prog-yo</span>
+        </span>
       </button>
 
-      <!-- ヘッダー右側：モード切替（自販機ガチャ / すべてを見る） -->
-      <nav class="flex items-center bg-white border-2 border-gray-200 rounded-full p-1 shadow-sm" aria-label="表示モード切替">
-        <button id="nav-gacha-btn" class="mode-switch-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-brand-pink text-white shadow-sm transition-all whitespace-nowrap">
-          🎰 ガチャ
-        </button>
-        <button id="nav-all-btn" class="mode-switch-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-gray-600 hover:text-brand-dark transition-all whitespace-nowrap">
-          📱 すべて見る
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16 space-y-14">
-
-    <!-- ヒーローセクション -->
-    <section id="hero-section" class="text-center space-y-5 max-w-2xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-brand-mint/40 text-brand-dark text-xs sm:text-sm font-bold shadow-sm">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-mint animate-pulse"></span>
-        電気電子・情報系を学ぶ大学生の、個人iOSアプリ開発ラボ
-      </div>
-      <h1 class="gum-target text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-        毎日の<span class="text-brand-pink">ちょっと楽しい</span>を、<br class="sm:hidden">ポケットに。
-      </h1>
-      <p class="text-sm sm:text-base text-gray-600 leading-relaxed font-medium">
-        便利ツールからアクションゲームまで、「自分が欲しい・面白い！」と思ったアプリを個人で開発・公開しています。下の自販機ガチャで運試ししてみてください！
-      </p>
-      <!-- リンクボタン：App Store / GitHub / Instagram / Threads -->
-      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-        <a href="#" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-dark text-white font-bold text-xs sm:text-sm shadow-pop hover:-translate-y-0.5 transition">
-          <span></span> App Store
-        </a>
-        <a href="https://github.com/haribo-prog-yo" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#24292F] text-white font-bold text-xs sm:text-sm shadow-pop hover:-translate-y-0.5 transition">
-          GitHub
-        </a>
-        <a href="https://www.instagram.com/haribo_prog_yo/" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white font-bold text-xs sm:text-sm shadow-pop hover:-translate-y-0.5 transition">
-          Instagram
-        </a>
-        <a href="#" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-black text-white font-bold text-xs sm:text-sm shadow-pop hover:-translate-y-0.5 transition">
+      <nav class="header-links">
+        <a class="pill-link" href="https://www.threads.com/@haribo_prog_yo?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">
           Threads
         </a>
-      </div>
-    </section>
+        <a class="pill-link" href="privacy.html">
+          プライバシーポリシー
+        </a>
+        <a class="pill-link" id="headerContactLink" href="#contact">
+          お問い合わせ
+        </a>
+      </nav>
+    </header>
 
-    <!-- ガム化モード解除バナー（発動時のみ表示） -->
-    <div id="gum-banner" class="hidden max-w-md mx-auto bg-brand-pink text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
-      <span class="text-xs sm:text-sm font-extrabold">🫧 ガム化モード発動中！ビヨーン</span>
-      <button id="gum-banner-reset" class="bg-white text-brand-pink px-3 py-1 rounded-full text-xs font-extrabold hover:opacity-90 transition shrink-0">
-        解除する
-      </button>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- メインコンテンツ1：自販機ガチャモード -->
-    <!-- =================================================================== -->
-    <section id="gacha-view" class="space-y-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        <!-- 左：アプリ自販機 / ガシャポン本体 -->
-        <div class="lg:col-span-7 flex flex-col items-center">
-          <div id="vending-machine" class="gum-target w-full max-w-md bg-gradient-to-b from-brand-pink to-[#FF4D88] p-5 sm:p-6 rounded-[2.5rem] border-4 border-brand-dark shadow-[0_12px_0_0_rgba(45,49,66,0.18)] relative">
-            
-            <!-- マシン上部の看板 -->
-            <div class="bg-white border-4 border-brand-dark rounded-2xl py-2.5 px-4 text-center shadow-inner mb-4 flex items-center justify-between">
-              <span class="text-xs font-extrabold text-brand-pink tracking-wider">HARIBO LAB</span>
-              <span class="text-sm sm:text-base font-extrabold text-brand-dark">アプリ自販機 🫧</span>
-              <span class="inline-block w-3 h-3 rounded-full bg-brand-mint animate-pulse"></span>
-            </div>
-
-            <!-- カプセル表示ガラスウィンドウ -->
-            <div class="bg-gradient-to-b from-[#E0F7FA] to-[#B2EBF2] border-4 border-brand-dark rounded-3xl p-5 min-h-[200px] flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
-              <!-- ガラスの反射ライン -->
-              <div class="absolute -top-10 -left-10 w-24 h-64 bg-white/40 rotate-12 pointer-events-none"></div>
-              <div class="absolute -top-10 left-16 w-8 h-64 bg-white/30 rotate-12 pointer-events-none"></div>
-
-              <!-- ディスプレイ領域 -->
-              <div id="slot-display" class="relative z-10 text-center space-y-2">
-                <div class="text-6xl drop-shadow-sm transition-transform duration-150" id="slot-emoji">🎁</div>
-                <p id="slot-title" class="text-sm sm:text-base font-extrabold text-brand-dark bg-white/85 px-4 py-1 rounded-full shadow-sm">
-                  どのアプリが出るかな？
-                </p>
-              </div>
-              
-              <!-- 装飾用の小さいカプセル群（下部） -->
-              <div class="absolute bottom-2 inset-x-4 flex justify-between text-2xl opacity-70 pointer-events-none select-none">
-                <span>🟢</span><span>🟡</span><span>🟣</span><span>🔵</span><span>🔴</span>
-              </div>
-            </div>
-
-            <!-- 操作ボタンエリア -->
-            <div class="mt-5 flex flex-col sm:flex-row items-center gap-3">
-              <button id="pull-gacha-btn"
-                class="w-full py-4 rounded-2xl bg-brand-yellow hover:bg-[#FFD97D] text-brand-dark border-4 border-brand-dark font-extrabold text-lg shadow-[0_6px_0_0_#2D3142] active:translate-y-1 active:shadow-[0_2px_0_0_#2D3142] transition-all flex items-center justify-center gap-2 cursor-pointer">
-                <span class="text-2xl">🪙</span> ガチャを引く！
-              </button>
-            </div>
-
-            <!-- 排出口（カプセルが落ちてくるスペース） -->
-            <div class="mt-5 bg-brand-dark/90 rounded-2xl p-3 border-2 border-brand-dark flex items-center justify-center min-h-[76px] relative">
-              <div class="absolute top-1.5 left-3 text-[9px] font-bold text-white/40 tracking-widest uppercase">DROP OUT</div>
-              <div id="capsule-outlet" class="flex items-center justify-center">
-                <span class="text-xs font-bold text-white/50">ここにカプセルが出ます</span>
-              </div>
-            </div>
-          </div>
-          
-          <button id="switch-to-all-from-gacha" class="mt-5 text-sm font-extrabold text-brand-blue hover:underline flex items-center gap-1">
-            一覧でじっくり「すべてを見る」 →
-          </button>
-        </div>
-
-        <!-- 右：ガチャ図鑑 / コンプリート率 -->
-        <div class="lg:col-span-5 bg-white border-2 border-gray-200 rounded-[2rem] p-6 shadow-pop space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-brand-dark flex items-center gap-2">
-                <span>📖</span> ガチャ図鑑
-              </h2>
-              <p class="text-xs text-gray-500 font-medium mt-0.5">出たアプリはタップで詳細を見られます</p>
-            </div>
-            <div class="text-right">
-              <span id="dex-count" class="text-xl font-extrabold text-brand-pink">0</span>
-              <span class="text-sm font-bold text-gray-400"> / <span id="dex-total">7</span></span>
-              <p class="text-[10px] font-bold text-gray-400">発見済み</p>
-            </div>
-          </div>
-
-          <!-- プログレスバー -->
-          <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
-            <div id="dex-progress-bar" class="h-full bg-gradient-to-r from-brand-mint via-brand-yellow to-brand-pink w-0 transition-all duration-500 rounded-full"></div>
-          </div>
-
-          <!-- 図鑑スロット一覧 -->
-          <div id="dex-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
-            <!-- JSで動的生成 -->
-          </div>
-
-          <!-- リセットボタン -->
-          <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
-            <span id="dex-complete-badge" class="text-xs font-extrabold text-brand-mint hidden">🎉 全コンプリート！</span>
-            <button id="reset-dex-btn" class="ml-auto text-xs font-bold text-gray-400 hover:text-red-500 transition underline">
-              コンプリート済みをリセット
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- メインコンテンツ2：「すべてを見る」一覧モード -->
-    <!-- =================================================================== -->
-    <section id="all-view" class="hidden space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-2">
-            <span>🚀</span> リリース作品一覧
-          </h2>
-          <p class="text-sm text-gray-500 font-medium mt-1">タップすると詳細・技術スタック・App Storeリンクが見られます</p>
-        </div>
-
-        <!-- ジャンル絞り込みタブ -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
-          <button data-filter="all" class="filter-tab active px-4 py-2 rounded-full text-sm font-bold bg-brand-dark text-white shadow-sm transition whitespace-nowrap">
-            すべて (5)
-          </button>
-          <button data-filter="utility" class="filter-tab px-4 py-2 rounded-full text-sm font-bold bg-white border-2 border-gray-200 text-gray-600 hover:border-brand-blue transition whitespace-nowrap">
-            ツール・実用 (3)
-          </button>
-          <button data-filter="game" class="filter-tab px-4 py-2 rounded-full text-sm font-bold bg-white border-2 border-gray-200 text-gray-600 hover:border-brand-pink transition whitespace-nowrap">
-            ゲーム (2)
-          </button>
-        </div>
-      </div>
-
-      <!-- アプリカードグリッド -->
-      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- JSで動的にレンダリング -->
-      </div>
-    </section>
-
-    <!-- 開発中プロジェクト（Coming Soon） -->
-    <section id="coming-soon-section" class="space-y-5">
-      <h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-        <span>🛠️</span> 開発中プロジェクト <span class="text-xs font-bold bg-brand-yellow/40 text-brand-dark px-2.5 py-1 rounded-full">Coming Soon / レア枠</span>
-      </h2>
-      <div id="coming-soon-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- JSで動的生成 -->
-      </div>
-    </section>
-
-    <!-- プロフィールセクション -->
-    <section id="profile-section" class="gum-target bg-white border-2 border-gray-200 rounded-[2rem] p-6 sm:p-10 shadow-pop">
-      <div class="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-[1.8rem] bg-gradient-to-br from-brand-blue via-brand-purple to-brand-pink p-1 shadow-md">
-          <div class="w-full h-full bg-white rounded-[1.5rem] flex items-center justify-center text-5xl">
-            👨‍💻
-          </div>
-        </div>
-        <div class="space-y-4 text-center md:text-left flex-1">
-          <div>
-            <h2 class="text-2xl font-extrabold text-brand-dark">ハリボー <span class="text-sm font-bold text-gray-400">@haribo-prog-yo</span></h2>
-            <p class="text-sm font-bold text-brand-blue mt-1">個人iOSアプリ開発者 / 電気電子・情報系を学ぶ大学生</p>
-          </div>
-          <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-            電気電子・情報系を学ぶ大学生です。個人でのiOSアプリ開発を中心に、ArduinoやRaspberry Piを使った電子工作・ものづくりにも取り組んでいます。部活や趣味はソフトテニス。「毎日がちょっと楽しくなる」アプリをコツコツ作っています！
-          </p>
-          <!-- スキルタグ -->
-          <div class="flex flex-wrap justify-center md:justify-start gap-2">
-            <span class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">iOSアプリ開発</span>
-            <span class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">StoreKit / AdMob</span>
-            <span class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">Arduino / Raspberry Pi</span>
-            <span class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">ソフトテニス</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- フッター -->
-    <footer class="text-center space-y-3 pt-4 border-t border-gray-200/80 text-xs sm:text-sm text-gray-500">
-      <div class="flex items-center justify-center gap-5 font-bold">
-        <a href="./privacy.html" class="hover:text-brand-dark transition">プライバシーポリシー</a>
-        <a href="https://forms.gle/CSrBH4UZsNRU1MwNA" class="hover:text-brand-dark transition">お問い合わせ</a>
-      </div>
-      <p class="font-medium">© haribo-prog-yo</p>
-    </footer>
-  </main>
-
-  <!-- アプリ詳細モーダル -->
-  <div id="app-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-brand-dark/50 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl border-2 border-gray-100 overflow-hidden transform transition-all max-h-[90vh] flex flex-col">
-      <!-- モーダルヘッダー -->
-      <div id="modal-header-bg" class="p-6 pb-5 flex items-start justify-between gap-4 relative">
-        <div class="flex items-center gap-4">
-          <div id="modal-icon" class="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center text-4xl shrink-0"></div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span id="modal-status" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-brand-dark"></span>
-              <span id="modal-rarity-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-brand-yellow text-brand-dark">★ レア開発中枠</span>
-            </div>
-            <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-brand-dark leading-tight"></h3>
-          </div>
-        </div>
-        <button id="modal-close-btn" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white text-brand-dark font-bold flex items-center justify-center shadow-sm transition shrink-0" aria-label="閉じる">
-          ✕
-        </button>
-      </div>
-      <!-- モーダル本文 -->
-      <div class="p-6 pt-5 space-y-5 overflow-y-auto">
-        <p id="modal-tagline" class="text-sm sm:text-base font-bold text-gray-800 leading-relaxed"></p>
-        
-        <div class="space-y-2">
-          <h4 class="text-xs font-extrabold text-gray-400 uppercase tracking-wider">主な見どころ</h4>
-          <ul id="modal-features" class="space-y-1.5 text-sm text-gray-700 font-medium"></ul>
-        </div>
-
-        <div class="space-y-2">
-          <h4 class="text-xs font-extrabold text-gray-400 uppercase tracking-wider">技術スタック</h4>
-          <div id="modal-tech" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- アクションボタン -->
-        <div class="pt-2 space-y-2.5">
-          <a id="modal-store-link" href="#" target="_blank" rel="noopener noreferrer"
-            class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-brand-dark text-white font-extrabold text-sm sm:text-base shadow-pop hover:opacity-95 active:scale-[0.99] transition">
-            <span></span> <span id="modal-store-label">App Store で見る</span>
-          </a>
-          <button id="modal-share-copy-btn"
-            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-brand-dark font-bold text-xs sm:text-sm transition">
-            📋 SNSシェア用の一言をコピー
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 隠し要素：ガム化モード発見モーダル -->
-  <div id="secret-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-brand-dark/60 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-sm rounded-[2.2rem] p-6 text-center space-y-4 border-4 border-brand-pink shadow-2xl">
-      <div class="text-5xl animate-bounce">🎉🫧</div>
-      <h3 class="text-xl font-extrabold text-brand-dark">ガム化モード発見！</h3>
-      <p class="text-sm text-gray-600 leading-relaxed font-medium">
-        ここまで遊んでくれてありがとうございます！<br>
-        『道端ガムのゴミ箱ダイブ』をイメージした隠しイースターエッグです。<br>
-        ぜひスクショしてシェアしてね！
+    <section class="hero">
+      <h1>ちいさくて、ちょっと楽しい<br />iOSアプリを作っています。</h1>
+      <p>
+        日常の記録からミニゲームまで、シンプルで直感的に使えるアプリを個人で開発・公開しています。
       </p>
-      <div class="flex gap-2 justify-center pt-1">
-        <button id="secret-disable-btn" class="px-4 py-2.5 rounded-full bg-gray-100 text-gray-700 font-bold text-xs hover:bg-gray-200 transition">
-          解除する
-        </button>
-        <button id="secret-close-btn" class="px-5 py-2.5 rounded-full bg-brand-pink text-white font-extrabold text-xs shadow-sm hover:opacity-90 transition">
-          ビヨーンのままにする
-        </button>
+
+      <div class="mode-switch" role="tablist" aria-label="表示モード切替">
+        <button class="mode-btn active" id="modeAllBtn" type="button">ぜんぶ見る</button>
+        <button class="mode-btn" id="modeGachaBtn" type="button">ガチャモード</button>
       </div>
-    </div>
+    </section>
+
+    <!-- Gacha Mode -->
+    <section class="gacha-section" id="gachaSection" aria-live="polite">
+      <div style="font-size: 13px; color: var(--muted); font-weight: 700;">
+        🎲 今日の1本をランダムに引いてみよう
+      </div>
+      <div class="gacha-slot" id="gachaSlot">
+        <div>
+          <div style="font-size: 40px; margin-bottom: 6px;">🎁</div>
+          <div style="font-size: 14px; color: var(--muted);">ボタンを押すとアプリが1本出てきます</div>
+        </div>
+      </div>
+      <button class="gacha-btn" id="gachaBtn" type="button">ガチャを回す！</button>
+    </section>
+
+    <!-- View All Mode -->
+    <main id="allSection">
+      <div class="section-head">
+        <h2>公開中のアプリ</h2>
+        <span id="liveCount">5 Apps</span>
+      </div>
+      <div class="grid" id="liveGrid"></div>
+
+      <div class="section-head" style="margin-top: 38px;">
+        <h2>開発中・公開予定</h2>
+        <span id="devCount">2 Projects</span>
+      </div>
+      <div class="grid" id="devGrid"></div>
+    </main>
+
+    <footer id="contact">
+      <div>© 2026 ハリボー (haribo-prog-yo)</div>
+      <div class="footer-links">
+        <a href="https://www.threads.com/@haribo_prog_yo?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">Threads</a>
+        <a href="privacy.html">プライバシーポリシー</a>
+        <a id="footerContactLink" href="https://www.threads.com/@haribo_prog_yo?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+      </div>
+    </footer>
   </div>
 
-  <!-- サブギミック：画面下部のミニ「信号機」バー（高さ48px固定） -->
-  <div id="traffic-bar" class="fixed bottom-0 inset-x-0 h-12 bg-[#3B4252] border-t-4 border-[#64748B] z-[60] flex items-center overflow-hidden select-none shadow-lg">
-    <!-- 道路の白線 -->
-    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 border-b-2 border-dashed border-white/40 pointer-events-none"></div>
-    
-    <!-- ミニカーが走るレイヤー -->
-    <div id="road-canvas" class="relative w-full h-full pointer-events-none"></div>
-
-    <!-- 停止線 -->
-    <div class="absolute right-20 sm:right-24 inset-y-0 w-1 bg-white/80 pointer-events-none"></div>
-
-    <!-- タップできるミニ信号機 -->
-    <button id="traffic-signal-btn" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 bg-[#1E293B] border-2 border-gray-500 rounded-full px-2 py-1 flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition z-10 cursor-pointer"
-      title="タップして信号を切り替える">
-      <span id="light-red" class="w-3 h-3 rounded-full bg-red-900 transition-all duration-200"></span>
-      <span id="light-yellow" class="w-3 h-3 rounded-full bg-yellow-900 transition-all duration-200"></span>
-      <span id="light-green" class="w-3 h-3 rounded-full bg-green-400 signal-glow-green transition-all duration-200"></span>
-    </button>
-    <div class="absolute left-3 bottom-1 text-[9px] font-bold text-white/50 pointer-events-none hidden sm:block">
-      信号機をタップして渋滞コントロール 🚦
+  <!-- Mini Traffic Light Bar -->
+  <div class="signal-bar" id="signalBar" title="クリックで信号が切り替わります">
+    <div class="lights">
+      <span class="light red"></span>
+      <span class="light yellow"></span>
+      <span class="light green on"></span>
     </div>
+    <span class="signal-text" id="signalText">青：スムーズに閲覧中</span>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. アプリデータ定義（全5作品 + 開発中レア枠2作品）
-    // =========================================================================
-    const APPS_DATA = [
+    // GoogleフォームのURLを貼るだけで「お問い合わせ」リンクが切り替わります
+    const CONTACT_FORM_URL = "";
+
+    const apps = [
       {
-        id: 'animal-todo',
-        title: 'Animal ToDo Next',
-        category: 'utility',
-        categoryLabel: 'ツール・実用',
-        status: 'App Store 公開中',
-        version: 'v1.1.2',
-        statusColor: 'bg-emerald-100 text-emerald-700',
-        tagline: '部屋カスタム（7スポット）、8ページ導入ガイド、6ステップチュートリアル',
-        features: [
-          '部屋カスタム（7スポット）で毎日のタスクを楽しく継続',
-          'わかりやすい8ページ導入ガイドを搭載',
-          '迷わず始められる6ステップチュートリアル'
-        ],
-        tech: ['iOS', 'StoreKit', 'Keychain'],
-        icon: '🐶',
-        cardBg: 'bg-emerald-50',
-        accentBorder: 'hover:border-brand-mint',
-        capsuleColor: '🟢',
-        isComingSoon: false,
-        storeUrl: '#'
+        title: "Animal ToDo Next",
+        icon: "🐾",
+        bg: "linear-gradient(135deg, #ffe5ec, #ffc2d4)",
+        status: "live",
+        badge: "App Store 公開中",
+        desc: "タスクを進めるたびにどうぶつのお部屋が育っていく、やさしい毎日のToDoアプリ。",
+        url: "https://apps.apple.com/jp/app/animal-todo-next/id6845365879"
       },
       {
-        id: 'pitatto-camera',
-        title: 'ピタッとカメラ！',
-        category: 'utility',
-        categoryLabel: 'ツール・実用',
-        status: 'App Store 公開中',
-        version: 'v1.1.1',
-        statusColor: 'bg-sky-100 text-sky-700',
-        tagline: 'ペットイラスト24種、インスタントフレーム6種、前後カメラ切替',
-        features: [
-          '可愛いペットイラストを24種類収録',
-          'インスタントフレーム6種で写真をおしゃれに演出',
-          '前後カメラ切替にスムーズ対応'
-        ],
-        tech: ['iOS', 'StoreKit', 'Camera'],
-        icon: '📸',
-        cardBg: 'bg-sky-50',
-        accentBorder: 'hover:border-brand-blue',
-        capsuleColor: '🔵',
-        isComingSoon: false,
-        storeUrl: '#'
+        title: "ピタッとカメラ！",
+        icon: "📸",
+        bg: "linear-gradient(135deg, #e0f2fe, #bae6fd)",
+        status: "live",
+        badge: "App Store 公開中",
+        desc: "ペットやフレームと合わせて楽しく撮影できる、手軽なカメラアプリ。",
+        url: "https://apps.apple.com/jp/app/id6846031445"
       },
       {
-        id: 'gum-dive',
-        title: '道端ガムのゴミ箱ダイブ',
-        category: 'game',
-        categoryLabel: 'ゲーム',
-        status: 'App Store 公開中',
-        version: 'v1.1.1',
-        statusColor: 'bg-pink-100 text-pink-700',
-        tagline: 'エンドレス登攀モード、肺活量ゲージ、自販機ガチャ、装備ロードアウト',
-        features: [
-          '緊張感のあるエンドレス登攀モード＆肺活量ゲージ',
-          'コインで回せる自販機ガチャ',
-          'お気に入りを組める装備ロードアウト'
-        ],
-        tech: ['iOS', 'AdMob', 'StoreKit'],
-        icon: '🫧',
-        cardBg: 'bg-pink-50',
-        accentBorder: 'hover:border-brand-pink',
-        capsuleColor: '🔴',
-        isComingSoon: false,
-        storeUrl: '#'
+        title: "道端ガムのゴミ箱ダイブ",
+        icon: "🫧",
+        bg: "linear-gradient(135deg, #fce7f3, #f5d0fe)",
+        status: "live",
+        badge: "App Store 公開中",
+        desc: "ガムを飛ばしてゴミ箱へダイブさせる、ワンタップ系アクションゲーム。エンドレスモードも搭載。",
+        url: "https://apps.apple.com/jp/app/id6844793668"
       },
       {
-        id: 'soft-tennis',
-        title: '記録！ソフトテニス',
-        category: 'utility',
-        categoryLabel: 'ツール・実用',
-        status: 'App Store 公開中',
-        version: 'v1.1.0',
-        statusColor: 'bg-amber-100 text-amber-800',
-        tagline: '3ペア団体戦オーダー最適化、QR/JSONバックアップ、公式スコアシートPDF出力',
-        features: [
-          '3ペア団体戦オーダー最適化機能',
-          'QR/JSONバックアップでデータの引き継ぎも安心',
-          '公式スコアシートPDF出力に対応'
-        ],
-        tech: ['iOS', 'PDF生成', 'QR・JSON'],
-        icon: '🎾',
-        cardBg: 'bg-amber-50',
-        accentBorder: 'hover:border-brand-yellow',
-        capsuleColor: '🟡',
-        isComingSoon: false,
-        storeUrl: '#'
+        title: "記録！ソフトテニス",
+        icon: "🎾",
+        bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)",
+        status: "live",
+        badge: "App Store 公開中",
+        desc: "試合記録・オーダー作成・QRバックアップ・スコアシートPDF出力まで対応したソフトテニス記録アプリ。",
+        url: "https://apps.apple.com/jp/app/id6846755258"
       },
       {
-        id: 'signal-master',
-        title: '信号機マスター - 渋滞ゼロ作戦',
-        category: 'game',
-        categoryLabel: 'ゲーム',
-        status: '審査提出済み',
-        version: 'v1.0.0',
-        statusColor: 'bg-purple-100 text-purple-700',
-        tagline: '信号制御で渋滞を解消するシンプル＆奥深いルール',
-        features: [
-          'タップだけで赤・青を切り替える直感操作',
-          '信号制御で渋滞を解消するシンプル＆奥深いルール'
-        ],
-        tech: ['iOS', 'ゲームロジック'],
-        icon: '🚦',
-        cardBg: 'bg-purple-50',
-        accentBorder: 'hover:border-brand-purple',
-        capsuleColor: '🟣',
-        isComingSoon: false,
-        storeUrl: '#'
+        title: "信号機マスター - 渋滞ゼロ作戦",
+        icon: "🚦",
+        bg: "linear-gradient(135deg, #fef3c7, #fde68a)",
+        status: "live",
+        badge: "App Store 公開中",
+        desc: "信号のタイミングを切り替えて渋滞ゼロを目指す、直感操作の交通パズルゲーム。",
+        url: "https://apps.apple.com/jp/app/id6849750929"
+      },
+      {
+        title: "お店やさんシミュレータゲーム",
+        icon: "🏪",
+        bg: "linear-gradient(135deg, #ffedd5, #fed7aa)",
+        status: "dev",
+        badge: "開発中",
+        desc: "店長になりきって経営方針や商品を選び、小さなお店を大きく育てていくシミュレーションゲーム。",
+        url: ""
+      },
+      {
+        title: "Tennis Trace",
+        icon: "📈",
+        bg: "linear-gradient(135deg, #e0e7ff, #c7d2fe)",
+        status: "dev",
+        badge: "開発中",
+        desc: "練習タイマーから30秒ログ・振り返りアルバムまで、テニスの成長をたどれるサポートアプリ。",
+        url: ""
       }
     ];
 
-    const COMING_SOON_DATA = [
-      {
-        id: 'shop-sim',
-        title: 'お店やさんシミュレータゲーム',
-        category: 'game',
-        categoryLabel: '開発中 / レア枠',
-        status: '開発中',
-        version: 'Coming Soon',
-        statusColor: 'bg-amber-100 text-amber-800',
-        tagline: '経営方針や商品を育てて大きなお店に進化させるゲーム',
-        features: [
-          '経営方針を選んでお店の方向性をカスタマイズ',
-          '商品を育てて小さなお店から大きなお店に進化'
-        ],
-        tech: ['iOS', '開発中'],
-        icon: '🏪',
-        cardBg: 'bg-amber-50',
-        accentBorder: 'hover:border-brand-yellow',
-        capsuleColor: '⭐',
-        isComingSoon: true,
-        storeUrl: '#'
-      },
-      {
-        id: 'tennis-trace',
-        title: 'Tennis Trace',
-        category: 'utility',
-        categoryLabel: '開発中 / レア枠',
-        status: '開発中',
-        version: 'Coming Soon',
-        statusColor: 'bg-emerald-100 text-emerald-700',
-        tagline: '練習タイマー・手応え記録・振り返りを一本化したソフトテニス上達アプリ',
-        features: [
-          '練習タイマーで集中してメニューを消化',
-          '手応え記録・振り返りを一本化して上達を実感'
-        ],
-        tech: ['iOS', '開発中'],
-        icon: '⏱️',
-        cardBg: 'bg-emerald-50',
-        accentBorder: 'hover:border-brand-mint',
-        capsuleColor: '💎',
-        isComingSoon: true,
-        storeUrl: '#'
-      }
-    ];
+    // Render cards
+    const liveApps = apps.filter(a => a.status === "live");
+    const devApps = apps.filter(a => a.status === "dev");
 
-    // ガチャ対象は全7種（公開/提出済み5作品 + 開発中レア枠2作品）
-    const ALL_GACHA_ITEMS = [...APPS_DATA, ...COMING_SOON_DATA];
+    function createCardHTML(app) {
+      const actionHTML = app.url
+        ? `<a class="store-btn" href="${app.url}" target="_blank" rel="noopener noreferrer">App Store で見る</a>`
+        : `<span class="store-btn disabled">公開準備中</span>`;
 
-    // =========================================================================
-    // 2. トースト通知 & クリップボードコピーヘルパー
-    // =========================================================================
-    function showToast(message, bgClass = 'bg-brand-dark') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `${bgClass} text-white px-5 py-2.5 rounded-full text-sm font-extrabold shadow-xl toast-animate whitespace-nowrap`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 2900);
-    }
-
-    function copyTextToClipboard(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('📋 シェア用の一言をコピーしました！', 'bg-brand-mint');
-      } catch (err) {
-        showToast('コピーに失敗しました', 'bg-red-500');
-      }
-      document.body.removeChild(textarea);
-    }
-
-    // =========================================================================
-    // 3. モード切替（「自販機ガチャ」⇄「すべてを見る」）
-    // =========================================================================
-    const navGachaBtn = document.getElementById('nav-gacha-btn');
-    const navAllBtn = document.getElementById('nav-all-btn');
-    const gachaView = document.getElementById('gacha-view');
-    const allView = document.getElementById('all-view');
-
-    function switchMode(mode) {
-      if (mode === 'gacha') {
-        gachaView.classList.remove('hidden');
-        allView.classList.add('hidden');
-        navGachaBtn.classList.add('bg-brand-pink', 'text-white', 'shadow-sm');
-        navGachaBtn.classList.remove('text-gray-600');
-        navAllBtn.classList.remove('bg-brand-pink', 'text-white', 'shadow-sm');
-        navAllBtn.classList.add('text-gray-600');
-      } else {
-        gachaView.classList.add('hidden');
-        allView.classList.remove('hidden');
-        navAllBtn.classList.add('bg-brand-pink', 'text-white', 'shadow-sm');
-        navAllBtn.classList.remove('text-gray-600');
-        navGachaBtn.classList.remove('bg-brand-pink', 'text-white', 'shadow-sm');
-        navGachaBtn.classList.add('text-gray-600');
-      }
-    }
-
-    navGachaBtn.addEventListener('click', () => switchMode('gacha'));
-    navAllBtn.addEventListener('click', () => switchMode('all'));
-    document.getElementById('switch-to-all-from-gacha').addEventListener('click', () => {
-      switchMode('all');
-      allView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // =========================================================================
-    // 4. 自販機ガチャ & ガチャ図鑑（localStorage永続化）
-    // =========================================================================
-    const STORAGE_KEY = 'haribo_gacha_discovered_v1';
-    let discoveredIds = new Set();
-    let isSpinning = false;
-
-    function loadDiscovered() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (Array.isArray(saved)) discoveredIds = new Set(saved);
-      } catch (e) {
-        discoveredIds = new Set();
-      }
-    }
-
-    function saveDiscovered() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...discoveredIds]));
-      } catch (e) {}
-    }
-
-    function renderDex() {
-      const dexGrid = document.getElementById('dex-grid');
-      const dexCount = document.getElementById('dex-count');
-      const dexTotal = document.getElementById('dex-total');
-      const dexProgressBar = document.getElementById('dex-progress-bar');
-      const dexCompleteBadge = document.getElementById('dex-complete-badge');
-
-      dexTotal.textContent = ALL_GACHA_ITEMS.length;
-      dexCount.textContent = discoveredIds.size;
-      const percent = Math.round((discoveredIds.size / ALL_GACHA_ITEMS.length) * 100);
-      dexProgressBar.style.width = `${percent}%`;
-
-      if (discoveredIds.size === ALL_GACHA_ITEMS.length) {
-        dexCompleteBadge.classList.remove('hidden');
-      } else {
-        dexCompleteBadge.classList.add('hidden');
-      }
-
-      dexGrid.innerHTML = '';
-      ALL_GACHA_ITEMS.forEach(item => {
-        const found = discoveredIds.has(item.id);
-        const btn = document.createElement('button');
-        btn.className = found
-          ? `p-2.5 rounded-2xl border-2 border-gray-200 ${item.cardBg} hover:scale-[1.02] transition text-left flex items-center gap-2.5 shadow-sm`
-          : `p-2.5 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 text-left flex items-center gap-2.5 cursor-default`;
-
-        btn.innerHTML = `
-          <div class="w-9 h-9 rounded-xl ${found ? 'bg-white shadow-sm' : 'bg-gray-200/70'} flex items-center justify-center text-lg shrink-0">
-            ${found ? item.icon : '❓'}
-          </div>
-          <div class="min-w-0">
-            <p class="text-[11px] font-extrabold ${found ? 'text-brand-dark' : 'text-gray-400'} truncate">
-              ${found ? item.title : '未発見のアプリ'}
-            </p>
-            <p class="text-[9px] font-bold ${found ? (item.isComingSoon ? 'text-amber-600' : 'text-gray-500') : 'text-gray-300'}">
-              ${found ? (item.isComingSoon ? '★ レア開発中' : item.version) : 'ガチャを引いてみよう'}
-            </p>
-          </div>
-        `;
-        if (found) {
-          btn.addEventListener('click', () => openAppModal(item));
-        }
-        dexGrid.appendChild(btn);
-      });
-    }
-
-    const pullBtn = document.getElementById('pull-gacha-btn');
-    const vendingMachine = document.getElementById('vending-machine');
-    const slotEmoji = document.getElementById('slot-emoji');
-    const slotTitle = document.getElementById('slot-title');
-    const capsuleOutlet = document.getElementById('capsule-outlet');
-
-    pullBtn.addEventListener('click', () => {
-      if (isSpinning) return;
-      isSpinning = true;
-      pullBtn.disabled = true;
-
-      // マシンを揺らす
-      vendingMachine.classList.remove('machine-shaking');
-      void vendingMachine.offsetWidth;
-      vendingMachine.classList.add('machine-shaking');
-
-      slotEmoji.classList.add('slot-spinning');
-      capsuleOutlet.innerHTML = '<span class="text-xs font-bold text-white/60 animate-pulse">ガチャ回転中...</span>';
-
-      // スロット回転アニメーション
-      let ticks = 0;
-      const maxTicks = 12;
-      const interval = setInterval(() => {
-        const temp = ALL_GACHA_ITEMS[Math.floor(Math.random() * ALL_GACHA_ITEMS.length)];
-        slotEmoji.textContent = temp.icon;
-        slotTitle.textContent = temp.title;
-        ticks++;
-
-        if (ticks >= maxTicks) {
-          clearInterval(interval);
-          slotEmoji.classList.remove('slot-spinning');
-
-          // 抽選（未発見があれば少し優先的に出やすくすると楽しい）
-          const undiscovered = ALL_GACHA_ITEMS.filter(item => !discoveredIds.has(item.id));
-          let result;
-          if (undiscovered.length > 0 && Math.random() < 0.72) {
-            result = undiscovered[Math.floor(Math.random() * undiscovered.length)];
-          } else {
-            result = ALL_GACHA_ITEMS[Math.floor(Math.random() * ALL_GACHA_ITEMS.length)];
-          }
-
-          const isNew = !discoveredIds.has(result.id);
-          discoveredIds.add(result.id);
-          saveDiscovered();
-          renderDex();
-
-          slotEmoji.textContent = result.icon;
-          slotTitle.textContent = isNew ? `NEW! ${result.title}` : result.title;
-
-          // カプセル排出演出
-          capsuleOutlet.innerHTML = `
-            <button id="open-dropped-capsule" class="capsule-dropping flex items-center gap-2 bg-white text-brand-dark px-4 py-1.5 rounded-full font-extrabold text-xs sm:text-sm shadow-md border-2 border-brand-yellow hover:scale-105 transition">
-              <span class="text-lg">${result.capsuleColor}</span>
-              <span>${result.icon} ${result.title}</span>
-              ${isNew ? '<span class="bg-brand-pink text-white text-[9px] px-1.5 py-0.5 rounded-full">NEW</span>' : ''}
-            </button>
-          `;
-          document.getElementById('open-dropped-capsule').addEventListener('click', () => openAppModal(result));
-
-          // 少し間を置いて詳細モーダルを自動オープン
-          setTimeout(() => {
-            openAppModal(result, isNew);
-            isSpinning = false;
-            pullBtn.disabled = false;
-          }, 650);
-        }
-      }, 75);
-    });
-
-    document.getElementById('reset-dex-btn').addEventListener('click', () => {
-      discoveredIds.clear();
-      saveDiscovered();
-      renderDex();
-      capsuleOutlet.innerHTML = '<span class="text-xs font-bold text-white/50">ここにカプセルが出ます</span>';
-      slotEmoji.textContent = '🎁';
-      slotTitle.textContent = 'どのアプリが出るかな？';
-      showToast('🔄 ガチャ図鑑をリセットしました');
-    });
-
-    // =========================================================================
-    // 5. 「すべてを見る」アプリ一覧 & 開発中プロジェクトのレンダリング
-    // =========================================================================
-    const appsGrid = document.getElementById('apps-grid');
-    const comingSoonGrid = document.getElementById('coming-soon-grid');
-
-    function renderApps(filter = 'all') {
-      appsGrid.innerHTML = '';
-      const filtered = filter === 'all' ? APPS_DATA : APPS_DATA.filter(app => app.category === filter);
-
-      filtered.forEach(app => {
-        const card = document.createElement('article');
-        card.className = `gum-target bg-white border-2 border-gray-200 ${app.accentBorder} rounded-3xl p-5 shadow-pop hover:shadow-pop-hover hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4`;
-
-        card.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-14 h-14 rounded-2xl ${app.cardBg} flex items-center justify-center text-3xl shadow-inner shrink-0">
-                ${app.icon}
-              </div>
-              <div class="text-right space-y-1">
-                <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${app.statusColor} whitespace-nowrap">
-                  ${app.status}
-                </span>
-                <span class="block text-[10px] font-bold text-gray-400">${app.version}</span>
-              </div>
-            </div>
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="app-icon" style="background:${app.bg}">${app.icon}</div>
             <div>
-              <p class="text-[11px] font-bold text-gray-400">${app.categoryLabel}</p>
-              <h3 class="text-lg font-extrabold text-brand-dark leading-snug mt-0.5">${app.title}</h3>
+              <h3 class="app-title">${app.title}</h3>
+              <span class="badge ${app.status === "live" ? "live" : "dev"}">${app.badge}</span>
             </div>
-            <p class="text-sm text-gray-600 font-medium leading-relaxed">${app.tagline}</p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-            <div class="flex flex-wrap gap-1.5">
-              ${app.tech.slice(0, 2).map(t => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">${t}</span>`).join('')}
-            </div>
-            <span class="text-xs font-extrabold text-brand-blue">詳細 →</span>
+          <p>${app.desc}</p>
+          <div class="card-actions">${actionHTML}</div>
+        </article>
+      `;
+    }
+
+    document.getElementById("liveGrid").innerHTML = liveApps.map(createCardHTML).join("");
+    document.getElementById("devGrid").innerHTML = devApps.map(createCardHTML).join("");
+    document.getElementById("liveCount").textContent = `${liveApps.length} Apps`;
+    document.getElementById("devCount").textContent = `${devApps.length} Projects`;
+
+    // Contact URL setup
+    if (CONTACT_FORM_URL) {
+      ["headerContactLink", "footerContactLink"].forEach(id => {
+        const el = document.getElementById(id);
+        el.href = CONTACT_FORM_URL;
+        el.target = "_blank";
+        el.rel = "noopener noreferrer";
+      });
+    }
+
+    // Mode switch
+    const modeAllBtn = document.getElementById("modeAllBtn");
+    const modeGachaBtn = document.getElementById("modeGachaBtn");
+    const allSection = document.getElementById("allSection");
+    const gachaSection = document.getElementById("gachaSection");
+
+    modeAllBtn.addEventListener("click", () => {
+      modeAllBtn.classList.add("active");
+      modeGachaBtn.classList.remove("active");
+      allSection.classList.remove("hidden");
+      gachaSection.classList.remove("active");
+    });
+
+    modeGachaBtn.addEventListener("click", () => {
+      modeGachaBtn.classList.add("active");
+      modeAllBtn.classList.remove("active");
+      allSection.classList.add("hidden");
+      gachaSection.classList.add("active");
+    });
+
+    // Gacha draw
+    const gachaBtn = document.getElementById("gachaBtn");
+    const gachaSlot = document.getElementById("gachaSlot");
+    let rolling = false;
+
+    gachaBtn.addEventListener("click", () => {
+      if (rolling) return;
+      rolling = true;
+      gachaBtn.disabled = true;
+      gachaSlot.classList.add("gacha-rolling");
+
+      let ticks = 0;
+      const timer = setInterval(() => {
+        const pick = apps[Math.floor(Math.random() * apps.length)];
+        gachaSlot.innerHTML = `
+          <div style="text-align:center;">
+            <div class="app-icon" style="background:${pick.bg}; margin: 0 auto 10px;">${pick.icon}</div>
+            <div style="font-weight:800; font-size:17px;">${pick.title}</div>
           </div>
         `;
-
-        card.addEventListener('click', () => openAppModal(app));
-        appsGrid.appendChild(card);
-      });
-    }
-
-    function renderComingSoon() {
-      comingSoonGrid.innerHTML = '';
-      COMING_SOON_DATA.forEach(item => {
-        const card = document.createElement('button');
-        card.className = 'gum-target bg-white/85 border-2 border-dashed border-gray-300 hover:border-brand-pink rounded-3xl p-5 flex items-start gap-4 text-left transition hover:-translate-y-0.5 shadow-sm';
-        card.innerHTML = `
-          <div class="w-14 h-14 shrink-0 rounded-2xl ${item.cardBg} flex items-center justify-center text-3xl">${item.icon}</div>
-          <div class="space-y-1 flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-extrabold text-base text-brand-dark">${item.title}</h3>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">開発中</span>
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(timer);
+          gachaSlot.classList.remove("gacha-rolling");
+          const result = apps[Math.floor(Math.random() * apps.length)];
+          gachaSlot.innerHTML = `
+            <div style="width:100%; text-align:left;">
+              ${createCardHTML(result)}
             </div>
-            <p class="text-sm text-gray-600 leading-relaxed font-medium">${item.tagline}</p>
-          </div>
-        `;
-        card.addEventListener('click', () => openAppModal(item));
-        comingSoonGrid.appendChild(card);
-      });
-    }
-
-    // ジャンル絞り込みタブ
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.filter-tab').forEach(t => {
-          t.classList.remove('active', 'bg-brand-dark', 'text-white');
-          t.classList.add('bg-white', 'border-2', 'border-gray-200', 'text-gray-600');
-        });
-        tab.classList.add('active', 'bg-brand-dark', 'text-white');
-        tab.classList.remove('bg-white', 'border-2', 'border-gray-200', 'text-gray-600');
-        renderApps(tab.dataset.filter);
-      });
-    });
-
-    // =========================================================================
-    // 6. アプリ詳細モーダル & SNSシェア一言コピー
-    // =========================================================================
-    const appModal = document.getElementById('app-modal');
-    let currentModalApp = null;
-
-    function openAppModal(app, isNew = false) {
-      currentModalApp = app;
-      document.getElementById('modal-header-bg').className = `p-6 pb-5 flex items-start justify-between gap-4 relative ${app.cardBg}`;
-      document.getElementById('modal-icon').textContent = app.icon;
-      document.getElementById('modal-status').textContent = isNew ? `🎉 NEW! ${app.status} (${app.version})` : `${app.status}（${app.version}）`;
-      
-      const rarityBadge = document.getElementById('modal-rarity-badge');
-      if (app.isComingSoon) rarityBadge.classList.remove('hidden');
-      else rarityBadge.classList.add('hidden');
-
-      document.getElementById('modal-title').textContent = app.title;
-      document.getElementById('modal-tagline').textContent = app.tagline;
-
-      const featuresList = document.getElementById('modal-features');
-      featuresList.innerHTML = app.features.map(f => `<li class="flex items-start gap-2"><span class="text-brand-mint font-bold">✓</span><span>${f}</span></li>`).join('');
-
-      const techList = document.getElementById('modal-tech');
-      techList.innerHTML = app.tech.map(t => `<span class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">${t}</span>`).join('');
-
-      const storeLink = document.getElementById('modal-store-link');
-      const storeLabel = document.getElementById('modal-store-label');
-      storeLink.href = app.storeUrl;
-      if (app.isComingSoon) {
-        storeLabel.textContent = '開発中（近日リリース予定）';
-      } else if (app.status.includes('公開中')) {
-        storeLabel.textContent = 'App Store で見る';
-      } else {
-        storeLabel.textContent = '審査提出済み（近日公開予定）';
-      }
-
-      appModal.classList.remove('hidden');
-      appModal.classList.add('flex');
-    }
-
-    function closeAppModal() {
-      appModal.classList.add('hidden');
-      appModal.classList.remove('flex');
-    }
-
-    document.getElementById('modal-close-btn').addEventListener('click', closeAppModal);
-    appModal.addEventListener('click', (e) => {
-      if (e.target === appModal) closeAppModal();
-    });
-
-    document.getElementById('modal-share-copy-btn').addEventListener('click', () => {
-      if (!currentModalApp) return;
-      const shareText = `ハリボーのアプリ自販機ガチャで「${currentModalApp.title}」が出た！${currentModalApp.icon}\n（図鑑 ${discoveredIds.size}/${ALL_GACHA_ITEMS.length} 発見済み）\n#個人開発 #iOSアプリ #haribo_prog_yo`;
-      copyTextToClipboard(shareText);
-    });
-
-    // =========================================================================
-    // 7. 隠し要素：ロゴを5回連続タップで「ガム化モード」発動
-    // =========================================================================
-    let logoTapCount = 0;
-    let logoTapTimer = null;
-    const secretModal = document.getElementById('secret-modal');
-    const gumBanner = document.getElementById('gum-banner');
-
-    function disableGumMode() {
-      document.body.classList.remove('gum-active');
-      gumBanner.classList.add('hidden');
-      secretModal.classList.add('hidden');
-      secretModal.classList.remove('flex');
-      showToast('ガム化モードを解除しました');
-    }
-
-    document.getElementById('logo-btn').addEventListener('click', () => {
-      logoTapCount++;
-      clearTimeout(logoTapTimer);
-      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1600);
-
-      if (logoTapCount === 5) {
-        logoTapCount = 0;
-        document.body.classList.add('gum-active');
-        gumBanner.classList.remove('hidden');
-        showToast('🎉 ガム化モード発見！', 'bg-brand-pink');
-        secretModal.classList.remove('hidden');
-        secretModal.classList.add('flex');
-      }
-    });
-
-    document.getElementById('secret-close-btn').addEventListener('click', () => {
-      secretModal.classList.add('hidden');
-      secretModal.classList.remove('flex');
-    });
-    document.getElementById('secret-disable-btn').addEventListener('click', disableGumMode);
-    document.getElementById('gum-banner-reset').addEventListener('click', disableGumMode);
-
-    // =========================================================================
-    // 8. サブギミック：画面下部のミニ「信号機」バー
-    // =========================================================================
-    let signalState = 'green'; // 'green' | 'yellow' | 'red'
-    const lightRed = document.getElementById('light-red');
-    const lightYellow = document.getElementById('light-yellow');
-    const lightGreen = document.getElementById('light-green');
-    const roadCanvas = document.getElementById('road-canvas');
-
-    function updateSignalUI() {
-      lightRed.className = 'w-3 h-3 rounded-full transition-all duration-200 ' + (signalState === 'red' ? 'bg-red-500 signal-glow-red' : 'bg-red-900/60');
-      lightYellow.className = 'w-3 h-3 rounded-full transition-all duration-200 ' + (signalState === 'yellow' ? 'bg-yellow-400 signal-glow-yellow' : 'bg-yellow-900/60');
-      lightGreen.className = 'w-3 h-3 rounded-full transition-all duration-200 ' + (signalState === 'green' ? 'bg-green-400 signal-glow-green' : 'bg-green-900/60');
-    }
-
-    document.getElementById('traffic-signal-btn').addEventListener('click', () => {
-      if (signalState === 'green') signalState = 'yellow';
-      else if (signalState === 'yellow') signalState = 'red';
-      else signalState = 'green';
-      updateSignalUI();
-    });
-
-    const carEmojis = ['🚗', '🚕', '🚙', '🚌', '🚐'];
-    const cars = [];
-    let nextSpawn = 0;
-
-    function spawnCar() {
-      if (cars.length >= 6) return;
-      const el = document.createElement('div');
-      el.className = 'absolute top-1/2 -translate-y-1/2 text-2xl leading-none car-moving';
-      el.style.transform = 'translateY(-50%) scaleX(-1)';
-      el.textContent = carEmojis[Math.floor(Math.random() * carEmojis.length)];
-      roadCanvas.appendChild(el);
-
-      cars.push({
-        el,
-        x: -36,
-        speed: 1.6 + Math.random() * 0.9,
-        currentSpeed: 0
-      });
-    }
-
-    function trafficLoop(timestamp) {
-      if (timestamp > nextSpawn) {
-        const canSpawn = cars.every(c => c.x > 48);
-        if (canSpawn) spawnCar();
-        nextSpawn = timestamp + 2200 + Math.random() * 2000;
-      }
-
-      const roadWidth = roadCanvas.offsetWidth;
-      const stopLineX = roadWidth - (window.innerWidth < 640 ? 114 : 130);
-
-      cars.sort((a, b) => b.x - a.x);
-
-      for (let i = 0; i < cars.length; i++) {
-        const car = cars[i];
-        const carAhead = i > 0 ? cars[i - 1] : null;
-        let mustStop = false;
-
-        if ((signalState === 'red' || signalState === 'yellow') && car.x <= stopLineX && car.x > stopLineX - 24) {
-          mustStop = true;
+          `;
+          gachaBtn.disabled = false;
+          rolling = false;
         }
-        if (carAhead && carAhead.x - car.x < 36) {
-          mustStop = true;
-        }
+      }, 85);
+    });
 
-        const targetSpeed = mustStop ? 0 : car.speed;
-        car.currentSpeed += (targetSpeed - car.currentSpeed) * 0.15;
-        car.x += car.currentSpeed;
+    // 5-tap logo gum easter egg
+    const logoBtn = document.getElementById("logoBtn");
+    let tapCount = 0;
+    let tapResetTimer = null;
 
-        car.el.style.left = `${car.x}px`;
-        if (car.currentSpeed < 0.2) {
-          car.el.classList.remove('car-moving');
-        } else {
-          car.el.classList.add('car-moving');
+    logoBtn.addEventListener("click", (e) => {
+      tapCount++;
+      clearTimeout(tapResetTimer);
+      tapResetTimer = setTimeout(() => { tapCount = 0; }, 1600);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const rect = logoBtn.getBoundingClientRect();
+        for (let i = 0; i < 8; i++) {
+          const el = document.createElement("span");
+          el.className = "gum-bubble";
+          el.textContent = i % 2 === 0 ? "🫧" : "🍬";
+          el.style.left = `${rect.left + rect.width / 2}px`;
+          el.style.top = `${rect.top + 10}px`;
+          el.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
+          el.style.setProperty("--rot", `${(Math.random() - 0.5) * 90}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1250);
         }
       }
+    });
 
-      for (let i = cars.length - 1; i >= 0; i--) {
-        if (cars[i].x > roadWidth + 50) {
-          cars[i].el.remove();
-          cars.splice(i, 1);
-        }
-      }
+    // Mini traffic light bar
+    const states = [
+      { idx: 2, text: "青：スムーズに閲覧中" },
+      { idx: 1, text: "黄：もうすぐ次のアプリが出るかも" },
+      { idx: 0, text: "赤：ちょっとひと休み" }
+    ];
+    let stateIndex = 0;
+    const signalBar = document.getElementById("signalBar");
+    const signalLights = signalBar.querySelectorAll(".light");
+    const signalText = document.getElementById("signalText");
 
-      requestAnimationFrame(trafficLoop);
+    function updateSignal(nextIdx) {
+      stateIndex = nextIdx % states.length;
+      const st = states[stateIndex];
+      signalLights.forEach((l, i) => l.classList.toggle("on", i === st.idx));
+      signalText.textContent = st.text;
     }
 
-    // 初期化
-    loadDiscovered();
-    renderDex();
-    renderApps('all');
-    renderComingSoon();
-    updateSignalUI();
-    requestAnimationFrame(trafficLoop);
+    signalBar.addEventListener("click", () => updateSignal(stateIndex + 1));
+    setInterval(() => updateSignal(stateIndex + 1), 6000);
   </script>
 </body>
 </html>
